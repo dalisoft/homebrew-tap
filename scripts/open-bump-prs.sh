@@ -4,20 +4,16 @@
 # A PR of an earlier version of the same formula is closed. Each version is proposed only once.
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
-# shellcheck source=.github/scripts/github.sh
-. .github/scripts/github.sh
-
-push_update() { # formula version branch
-  # The README with the new version of this formula only.
-  git show "$base:README.md" | sed -E "s/^(\| \`$1\` \|.*\| )[^|]+( \|)$/\1$2\2/" >"$work/README.md"
-  push_commit "$3" "chore: update $1 to $2" "Formula/$1.rb" "Formula/$1.rb" README.md "$work/README.md"
-}
+cd "$(dirname "$0")/.."
+# shellcheck source=scripts/github.sh
+. scripts/github.sh
+# shellcheck source=scripts/homebrew.sh
+. scripts/homebrew.sh
 
 open_pr() { # formula version branch
   local name=$1 version=$2 branch=$3 number older
   jq -n --arg title "chore: update $name to $version" --arg head "$branch" \
-    --arg body "Opened by \`.github/scripts/open-bump-prs.sh\` on CircleCI, after \`brew style\` and \`brew audit\`." \
+    --arg body "Opened by \`scripts/open-bump-prs.sh\` on CircleCI, after \`brew style\` and \`brew audit\`." \
     '{title: $title, head: $head, base: "master", body: $body}' |
     api "repos/$repo/pulls" --data @- | jq -er .html_url || return 1
   older=$(api "repos/$repo/pulls?state=open&per_page=100" |
@@ -33,7 +29,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 # One that can't be checked doesn't stop the others.
-python3 .github/scripts/autobump.py | tee "$work/bumps" || failed=1
+python3 scripts/autobump.py | tee "$work/bumps" || failed=1
 
 while read -r name _ arrow version _; do
   [ "$arrow" = "->" ] || continue
@@ -50,23 +46,14 @@ while read -r name _ arrow version _; do
     continue
   fi
   # Only when there is something to check.
-  if ! command -v brew >/dev/null; then
-    git clone --quiet --depth 1 https://github.com/Homebrew/brew "$work/brew"
-    export PATH=$work/brew/bin:$PATH HOMEBREW_NO_AUTO_UPDATE=1
-  fi
-  tap=$(brew --repository)/Library/Taps/dalisoft/homebrew-tap
-  if [ ! -d "$tap" ]; then
-    mkdir -p "$tap"
-    cp -R . "$tap/"
-    if brew trust --help >/dev/null 2>&1; then brew trust --tap dalisoft/tap; fi
-  fi
+  install_homebrew "$work"
   if ! { brew style "dalisoft/tap/$name" && brew audit --strict --online "dalisoft/tap/$name"; }; then
     echo "The checks of $name $version failed" >&2
     failed=1
   elif [ "${1:-}" = --dry-run ]; then
     echo "Would propose $name $version"
   else
-    { push_update "$name" "$version" "$branch" && open_pr "$name" "$version" "$branch"; } || failed=1
+    { push_commit "$branch" "chore: update $name to $version" "Formula/$name.rb" "Formula/$name.rb" && open_pr "$name" "$version" "$branch"; } || failed=1
   fi
 done <"$work/bumps"
 exit $failed

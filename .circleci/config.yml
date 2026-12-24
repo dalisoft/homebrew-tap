@@ -1,6 +1,21 @@
 version: 2.1
 
 jobs:
+  check:
+    docker: [{ image: "cimg/python:3.14" }]
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Check the Markdown and the Git hooks
+          command: |
+            pip install --quiet rumdl lefthook
+            rumdl check ./*.md
+            lefthook dump >/dev/null
+      - run:
+          name: Check the formulae and casks
+          command: scripts/check.sh
+
   autobump:
     docker: [{ image: "cimg/python:3.14" }]
     resource_class: medium
@@ -10,10 +25,10 @@ jobs:
           name: Open a PR for each outdated formula
           command: |
             export HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
-            .github/scripts/open-bump-prs.sh
+            scripts/open-bump-prs.sh
       - run:
           name: Look for a new version of Kap GPUI
-          command: .github/scripts/update-kap-gpui.sh
+          command: scripts/update-kap-gpui.sh
           when: always
 
   # A Mac costs far more credits, so it runs only for a new version.
@@ -26,10 +41,10 @@ jobs:
           name: Check and install the new version
           command: |
             export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
-            .github/scripts/check-kap-gpui.sh
+            scripts/check-kap-gpui.sh
       - run:
           name: Move master to it
-          command: .github/scripts/merge-kap-gpui.sh "$CIRCLE_BRANCH"
+          command: scripts/merge-kap-gpui.sh "$CIRCLE_BRANCH"
 
 # The context has GITHUB_TOKEN, which may write the contents and pull requests of this repository.
 workflows:
@@ -40,6 +55,11 @@ workflows:
           filters: { branches: { only: master } }
     jobs:
       - autobump: { context: kap-gpui-release }
+
+  check:
+    jobs:
+      - check:
+          filters: { branches: { ignore: /bump-kap-gpui-.*/ } }
 
   new-version:
     jobs:

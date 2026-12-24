@@ -8,11 +8,11 @@ Checks upstream for new versions (read-only HTTP, never executes install scripts
   - reason-language-server : GitHub releases (deprecated upstream, still checked)
 
 On update: rewrites Formula/*.rb in place (version + url + sha256 per OS/arch),
-updates the version in README.md, prints a summary. open-bump-prs.sh runs it
+prints a summary. open-bump-prs.sh runs it
 on CircleCI and opens the PRs.
 
 Usage:
-  python3 .github/scripts/autobump.py [--check-only]
+  python3 scripts/autobump.py [--check-only]
 
 Env:
   GITHUB_TOKEN (optional, raises GitHub API rate limit)
@@ -24,7 +24,7 @@ import re
 import sys
 import urllib.request
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
 FORMULA_DIR = os.path.join(ROOT, "Formula")
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
@@ -272,18 +272,6 @@ def bump_reason_language_server():
     return None
 
 
-def update_readme(summary):
-    """summary: "<formula> <old> -> <new>..." as returned by the bump functions."""
-    name, _, _, latest = summary.split()[:4]
-    path = os.path.join(ROOT, "README.md")
-    with open(path) as f:
-        content = f.read()
-    new = re.sub(rf"^(\| `{re.escape(name)}` \|.*\| )[^|]+( \|)$", rf"\g<1>{latest}\g<2>",
-                 content, count=1, flags=re.M)
-    with open(path, "w") as f:
-        f.write(new)
-
-
 def main():
     check_only = "--check-only" in sys.argv
     results = []
@@ -296,7 +284,6 @@ def main():
             failed = True
             continue
         if r:
-            update_readme(r)
             results.append(r)
             print(r)
     if not results:

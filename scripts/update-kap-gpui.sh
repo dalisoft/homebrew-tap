@@ -4,9 +4,9 @@
 # the app and then runs merge-kap-gpui.sh.
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
-# shellcheck source=.github/scripts/github.sh
-. .github/scripts/github.sh
+cd "$(dirname "$0")/.."
+# shellcheck source=scripts/github.sh
+. scripts/github.sh
 cask=Casks/kap-gpui.rb
 app_repo=dalisoft/kap-gpui
 

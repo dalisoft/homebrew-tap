@@ -10,12 +10,12 @@ brew install dalisoft/tap/<formula>
 
 ## Formulae
 
-| Formula | Upstream | Version |
-|---|---|---|
-| `command-code` | CommandCodeAI/command-code | 1.58.1 |
-| `cua-driver` | trycua/cua (`cua-driver-rs`) | 0.28.2 |
-| `lume` | trycua/cua (`lume`) | 0.5.3 |
-| `reason-language-server` | jaredly/reason-language-server | 1.7.13 |
+| Formula | Upstream |
+|---|---|
+| `command-code` | CommandCodeAI/command-code |
+| `cua-driver` | trycua/cua (`cua-driver-rs`) |
+| `lume` | trycua/cua (`lume`) |
+| `reason-language-server` | jaredly/reason-language-server |
 
 ## Casks
 
@@ -41,8 +41,10 @@ see each formula's `caveats`.
 
 ## CI
 
-Every hour, CircleCI runs `.github/scripts/open-bump-prs.sh`, which checks the
-updated formulae and opens a PR for each.
-`ci.yml` runs audit/style/livecheck on push/PR.
-The same job looks for a new release of Kap GPUI and puts it on a branch. A Mac
-on CircleCI then installs it as a test and moves `master` to it, without a PR.
+Everything runs on CircleCI (`.circleci/config.yml`):
+
+- Each push runs `scripts/check.sh`: style, audit and livecheck.
+- Every hour, `scripts/open-bump-prs.sh` checks the updated formulae and opens a
+  PR for each.
+- The same job looks for a new release of Kap GPUI and puts it on a branch. A Mac
+  then installs it as a test and moves `master` to it, without a PR.

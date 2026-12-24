@@ -2,9 +2,9 @@
 # Moves master to the commit that update-kap-gpui.sh made and that has been checked: merge-kap-gpui.sh <branch>
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
-# shellcheck source=.github/scripts/github.sh
-. .github/scripts/github.sh
+cd "$(dirname "$0")/.."
+# shellcheck source=scripts/github.sh
+. scripts/github.sh
 
 # Fails if master has changed since. Then the next hourly run starts again.
 merged=yes
