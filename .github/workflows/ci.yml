@@ -56,3 +56,13 @@ jobs:
 
       - name: brew livecheck (sanity, must resolve)
         run: brew livecheck dalisoft/tap/command-code dalisoft/tap/cua-driver dalisoft/tap/lume dalisoft/tap/reason-language-server || true
+
+  kap-gpui:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check and install the cask
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+        run: .github/scripts/check-kap-gpui.sh

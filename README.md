@@ -17,6 +17,16 @@ brew install dalisoft/tap/<formula>
 | `lume` | trycua/cua (`lume`) | 0.5.3 |
 | `reason-language-server` | jaredly/reason-language-server | 1.7.13 |
 
+## Casks
+
+| Cask | Upstream | Installs |
+|---|---|---|
+| `kap-gpui` | [dalisoft/kap-gpui](https://github.com/dalisoft/kap-gpui) | `Kap GPUI.app`, next to Kap 3 if you have it |
+
+```sh
+brew install --cask dalisoft/tap/kap-gpui
+```
+
 ## Uninstall
 
 Formulae have no `zap` stanza (cask-only by Homebrew design). Full removal:
@@ -33,3 +43,6 @@ see each formula's `caveats`.
 
 Hourly `autobump.yml` runs `brew bump` and opens a PR on updates.
 `ci.yml` runs audit/style/livecheck on push/PR.
+The cask of Kap GPUI is updated by its own release on CircleCI, which runs
+`.github/scripts/update-kap-gpui.sh`: it installs the new version as a test and
+commits it directly, without a PR.
