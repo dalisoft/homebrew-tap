@@ -1,9 +1,9 @@
 class Lume < Formula
   desc "Run macOS/Linux VMs on Apple Silicon (CLI)"
   homepage "https://cua.ai"
-  url "https://github.com/trycua/cua/releases/download/lume-v0.5.3/lume-0.5.3-darwin-arm64.tar.gz"
-  version "0.5.3"
-  sha256 "af5d0556763a7f0116153c220aaabe44974e775091ac57e38da2abb2959c63e8"
+  url "https://github.com/trycua/cua/releases/download/lume-v0.11.4/lume-0.11.4-darwin-arm64.tar.gz"
+  version "0.11.4"
+  sha256 "3132e7f584bb54d55b880af51bd0f03cf9c7232b03ee20a57ed25700825137cb"
   license "MIT"
 
   # Upstream install.sh is macOS + ARM64 only, requires macOS 13+.
