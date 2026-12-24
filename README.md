@@ -41,7 +41,8 @@ see each formula's `caveats`.
 
 ## CI
 
-Hourly `autobump.yml` runs `brew bump` and opens a PR on updates.
+Every hour, CircleCI runs `.github/scripts/open-bump-prs.sh`, which checks the
+updated formulae and opens a PR for each.
 `ci.yml` runs audit/style/livecheck on push/PR.
 The cask of Kap GPUI is updated by its own release on CircleCI, which runs
 `.github/scripts/update-kap-gpui.sh`: it installs the new version as a test and

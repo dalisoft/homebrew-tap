@@ -1,0 +1,23 @@
+version: 2.1
+
+jobs:
+  autobump:
+    docker: [{ image: "cimg/python:3.14" }]
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Open a PR for each outdated formula
+          command: |
+            export HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
+            .github/scripts/open-bump-prs.sh
+
+workflows:
+  hourly:
+    triggers:
+      - schedule:
+          cron: "0 * * * *"
+          filters: { branches: { only: master } }
+    jobs:
+      # The same context as for the releases of kap-gpui. Its GITHUB_TOKEN may write to both repositories.
+      - autobump: { context: kap-gpui-release }
