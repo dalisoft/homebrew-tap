@@ -59,7 +59,7 @@ workflows:
   check:
     jobs:
       - check:
-          filters: { branches: { ignore: /bump-kap-gpui-.*/ } }
+          filters: { branches: { ignore: [/bump-kap-gpui-.*/, /prepare-.*/] } }
 
   new-version:
     jobs:
