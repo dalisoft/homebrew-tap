@@ -8,7 +8,8 @@ Checks upstream for new versions (read-only HTTP, never executes install scripts
   - reason-language-server : GitHub releases (deprecated upstream, still checked)
 
 On update: rewrites Formula/*.rb in place (version + url + sha256 per OS/arch),
-prints a summary. The workflow opens a PR if files changed.
+updates the version in README.md, prints a summary. open-bump-prs.sh runs it
+on CircleCI and opens the PRs.
 
 Usage:
   python3 .github/scripts/autobump.py [--check-only]
@@ -170,7 +171,7 @@ def bump_cua_driver():
         # Replace each per-arch url+sha256 pair (url line then sha256 line).
         pat = re.compile(
             r'(url\s+")https://github\.com/trycua/cua/releases/download/cua-driver-rs-v[^"]+/cua-driver-rs-'
-            + re.escape(cur) + r"-" + re.escape(target) + r'\.tar\.gz"\n(\s*sha256\s+")[0-9a-f]{64}(")',
+            + re.escape(cur) + r"-" + re.escape(target) + r'\.tar\.gz("\n\s*sha256\s+")[0-9a-f]{64}(")',
         )
         new, n = pat.subn(rf"\g<1>{url}\g<2>{digest}\g<3>", new)
         if n == 0:
@@ -271,22 +272,39 @@ def bump_reason_language_server():
     return None
 
 
+def update_readme(summary):
+    """summary: "<formula> <old> -> <new>..." as returned by the bump functions."""
+    name, _, _, latest = summary.split()[:4]
+    path = os.path.join(ROOT, "README.md")
+    with open(path) as f:
+        content = f.read()
+    new = re.sub(rf"^(\| `{re.escape(name)}` \|.*\| )[^|]+( \|)$", rf"\g<1>{latest}\g<2>",
+                 content, count=1, flags=re.M)
+    with open(path, "w") as f:
+        f.write(new)
+
+
 def main():
     check_only = "--check-only" in sys.argv
     results = []
+    failed = False
     for fn in (bump_command_code, bump_cua_driver, bump_lume, bump_reason_language_server):
         try:
             r = fn()
         except Exception as e:
             print(f"{fn.__name__} failed: {e}", file=sys.stderr)
+            failed = True
             continue
         if r:
+            update_readme(r)
             results.append(r)
             print(r)
     if not results:
         print("autobump: no updates")
     if check_only and results:
         sys.exit(2)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
