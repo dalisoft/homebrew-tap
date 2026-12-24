@@ -21,7 +21,7 @@ brew install dalisoft/tap/<formula>
 
 | Cask | Upstream | Installs |
 |---|---|---|
-| `kap-gpui` | [dalisoft/kap-gpui](https://github.com/dalisoft/kap-gpui) | `Kap GPUI.app`, next to Kap 3 if you have it |
+| `kap-gpui` | [dalisoft/kap-gpui](https://github.com/dalisoft/kap-gpui) | `Kap.app`; conflicts with the official `kap` cask |
 
 ```sh
 brew install --cask dalisoft/tap/kap-gpui

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cask=dalisoft/tap/kap-gpui
-app="/Applications/Kap GPUI.app"
+app=/Applications/Kap.app
 
 tap=$(brew --repository)/Library/Taps/dalisoft/homebrew-tap
 mkdir -p "$tap/Casks"

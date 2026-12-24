@@ -23,20 +23,22 @@ cask "kap-gpui" do
     end
   end
 
+  # Both are called Kap.app.
+  conflicts_with cask: "kap"
+  # Recording needs features of macOS 13. The original Kap starts on older versions.
   depends_on macos: :ventura
 
-  # Kap 3 from the official cask is called Kap.app too. This way both can be installed.
-  app "Kap.app", target: "Kap GPUI.app"
+  app "Kap.app"
 
-  uninstall quit: "com.wulkano.kap.native"
+  uninstall quit: "com.dalisoft.kap.gpui"
 
   # The recordings in ~/Movies/Kaptures stay.
-  zap launchctl: "com.wulkano.kap.native",
+  zap launchctl: "com.dalisoft.kap.gpui",
       trash:     [
-        "~/Library/Application Support/com.wulkano.kap.native",
-        "~/Library/LaunchAgents/com.wulkano.kap.native.plist",
-        "~/Library/Preferences/com.wulkano.kap.native.plist",
-        "~/Library/Saved Application State/com.wulkano.kap.native.savedState",
+        "~/Library/Application Support/com.dalisoft.kap.gpui",
+        "~/Library/LaunchAgents/com.dalisoft.kap.gpui.plist",
+        "~/Library/Preferences/com.dalisoft.kap.gpui.plist",
+        "~/Library/Saved Application State/com.dalisoft.kap.gpui.savedState",
       ]
 
   caveats <<~EOS
