@@ -44,6 +44,5 @@ see each formula's `caveats`.
 Every hour, CircleCI runs `.github/scripts/open-bump-prs.sh`, which checks the
 updated formulae and opens a PR for each.
 `ci.yml` runs audit/style/livecheck on push/PR.
-The cask of Kap GPUI is updated by its own release on CircleCI, which runs
-`.github/scripts/update-kap-gpui.sh`: it installs the new version as a test and
-commits it directly, without a PR.
+The same job looks for a new release of Kap GPUI and puts it on a branch. A Mac
+on CircleCI then installs it as a test and moves `master` to it, without a PR.

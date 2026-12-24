@@ -11,7 +11,27 @@ jobs:
           command: |
             export HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
             .github/scripts/open-bump-prs.sh
+      - run:
+          name: Look for a new version of Kap GPUI
+          command: .github/scripts/update-kap-gpui.sh
+          when: always
 
+  # A Mac costs far more credits, so it runs only for a new version.
+  kap-gpui:
+    macos: { xcode: "26.6" }
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Check and install the new version
+          command: |
+            export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
+            .github/scripts/check-kap-gpui.sh
+      - run:
+          name: Move master to it
+          command: .github/scripts/merge-kap-gpui.sh "$CIRCLE_BRANCH"
+
+# The context has GITHUB_TOKEN, which may write the contents and pull requests of this repository.
 workflows:
   hourly:
     triggers:
@@ -19,5 +39,10 @@ workflows:
           cron: "0 * * * *"
           filters: { branches: { only: master } }
     jobs:
-      # The same context as for the releases of kap-gpui. Its GITHUB_TOKEN may write to both repositories.
       - autobump: { context: kap-gpui-release }
+
+  new-version:
+    jobs:
+      - kap-gpui:
+          context: kap-gpui-release
+          filters: { branches: { only: /bump-kap-gpui-.*/ } }

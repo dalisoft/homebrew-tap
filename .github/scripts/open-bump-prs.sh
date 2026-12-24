@@ -5,50 +5,13 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
-repo=dalisoft/homebrew-tap
-base=$(git rev-parse HEAD)
+# shellcheck source=.github/scripts/github.sh
+. .github/scripts/github.sh
 
-api() { # path, curl options...
-  local path=$1 answer
-  shift
-  answer=$(curl --fail-with-body --silent --show-error --header "Authorization: Bearer $GITHUB_TOKEN" \
-    --header "Accept: application/vnd.github+json" "$@" "https://api.github.com/$path") ||
-    { echo "$path: $answer" >&2; return 1; }
-  echo "$answer"
-}
-
-branch_exists() { git ls-remote --exit-code --heads origin "refs/heads/$1" >/dev/null; }
-
-# Bash ignores `set -e` in functions that are called in a condition, so each step says what happens.
 push_update() { # formula version branch
-  local name=$1 version=$2 branch=$3 file=Formula/$1.rb result
   # The README with the new version of this formula only.
-  git show "$base:README.md" | sed -E "s/^(\| \`$name\` \|.*\| )[^|]+( \|)$/\1$version\2/" >"$work/README.md"
-  jq -n --arg ref "refs/heads/$branch" --arg sha "$base" '{ref: $ref, sha: $sha}' |
-    api "repos/$repo/git/refs" --data @- >/dev/null || return 1
-  # GitHub signs commits that are made this way.
-  # shellcheck disable=SC2016
-  result=$(jq -n --arg repo "$repo" --arg branch "$branch" --arg head "$base" \
-    --arg title "chore: update $name to $version" \
-    --arg file "$file" --rawfile formula "$file" --rawfile readme "$work/README.md" '{
-      query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
-      variables: {input: {
-        branch: {repositoryNameWithOwner: $repo, branchName: $branch},
-        expectedHeadOid: $head,
-        message: {headline: $title},
-        fileChanges: {additions: [
-          {path: $file, contents: ($formula | @base64)},
-          {path: "README.md", contents: ($readme | @base64)}
-        ]}
-      }}
-    }' | api graphql --data @-)
-  # GraphQL reports errors with the status 200.
-  if ! jq -e .data.createCommitOnBranch.commit.url <<<"$result" >/dev/null; then
-    echo "$result" >&2
-    # Without the commit, the next run has to start again.
-    api "repos/$repo/git/refs/heads/$branch" --request DELETE
-    return 1
-  fi
+  git show "$base:README.md" | sed -E "s/^(\| \`$1\` \|.*\| )[^|]+( \|)$/\1$2\2/" >"$work/README.md"
+  push_commit "$3" "chore: update $1 to $2" "Formula/$1.rb" "Formula/$1.rb" README.md "$work/README.md"
 }
 
 open_pr() { # formula version branch

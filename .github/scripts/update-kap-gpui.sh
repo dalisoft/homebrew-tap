@@ -1,27 +1,32 @@
 #!/usr/bin/env bash
-# Brings the cask of Kap GPUI to its newest release: takes the checksums that are attached to the
-# release, installs the app as a test and commits: update-kap-gpui.sh [branch]
-# CircleCI runs it on a Mac after each release of https://github.com/dalisoft/kap-gpui, with a
-# GITHUB_TOKEN that may write to this repository. Changes nothing when the cask is up to date.
+# Looks for a new release of https://github.com/dalisoft/kap-gpui and puts the cask with its version and
+# checksums on a branch. CircleCI runs it every hour. The branch starts a job on a Mac, which installs
+# the app and then runs merge-kap-gpui.sh.
 set -euo pipefail
 
-branch=${1:-master}
 cd "$(dirname "$0")/../.."
+# shellcheck source=.github/scripts/github.sh
+. .github/scripts/github.sh
 cask=Casks/kap-gpui.rb
-repo=dalisoft/kap-gpui
+app_repo=dalisoft/kap-gpui
 
 current=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$cask")
 # Pre-releases count. Tags that aren't a plain version don't.
-latest=$(gh api "repos/$repo/releases?per_page=100" \
-  --jq '.[] | select(.draft | not) | .tag_name | select(test("^v[0-9]+([.][0-9]+)+$")) | ltrimstr("v")' |
+latest=$(api "repos/$app_repo/releases?per_page=100" |
+  jq -r '.[] | select(.draft | not) | .tag_name | select(test("^v[0-9]+([.][0-9]+)+$")) | ltrimstr("v")' |
   sort -V | tail -n 1)
-[ -n "$latest" ] || { echo "$repo has no release" >&2; exit 1; }
+[ -n "$latest" ] || { echo "$app_repo has no release" >&2; exit 1; }
 if [ "$(printf '%s\n' "$current" "$latest" | sort -V | tail -n 1)" = "$current" ]; then
-  echo "$current is the newest version"
+  echo "Kap GPUI $current is the newest version"
+  exit
+fi
+branch=bump-kap-gpui-$latest
+if branch_exists "$branch"; then
+  echo "$branch is waiting for its check on a Mac"
   exit
 fi
 
-sums=$(gh release download "v$latest" --repo "$repo" --pattern SHA256SUMS --output -)
+sums=$(curl -fsSL "https://github.com/$app_repo/releases/download/v$latest/SHA256SUMS")
 sum_of() {
   local sum
   sum=$(awk -v file="Kap-$latest-macos-$1.dmg" '$2 == file { print $1 }' <<<"$sums")
@@ -40,19 +45,4 @@ for value in "$latest" "$arm" "$intel"; do
 done
 echo "$current -> $latest"
 
-.github/scripts/check-kap-gpui.sh
-
-# GitHub signs commits that are made this way. It fails if the branch has changed since.
-# shellcheck disable=SC2016
-query='mutation($input: CreateCommitOnBranchInput!) {
-  createCommitOnBranch(input: $input) { commit { url signature { isValid } } }
-}'
-jq -n --arg query "$query" --arg branch "$branch" --arg head "$(git rev-parse HEAD)" \
-  --arg message "chore: update kap-gpui to $latest" --arg path "$cask" --rawfile file "$cask" \
-  '{query: $query, variables: {input: {
-    branch: {repositoryNameWithOwner: "dalisoft/homebrew-tap", branchName: $branch},
-    expectedHeadOid: $head,
-    message: {headline: $message},
-    fileChanges: {additions: [{path: $path, contents: ($file | @base64)}]}
-  }}}' |
-  gh api graphql --input - --jq .data.createCommitOnBranch.commit
+push_commit "$branch" "chore: update kap-gpui to $latest" "$cask" "$cask"
