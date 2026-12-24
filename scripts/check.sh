@@ -15,7 +15,7 @@ for file in Formula/*.rb; do formulae+=("dalisoft/tap/$(basename "$file" .rb)");
 for file in Casks/*.rb; do casks+=("dalisoft/tap/$(basename "$file" .rb)"); done
 brew style "${formulae[@]}" "${casks[@]}"
 brew audit --formula --strict --online --new "${formulae[@]}"
-# Kap GPUI isn't notarized, which the check of the signature would report.
-brew audit --cask --online --except=signing "${casks[@]}"
+# Without --online, because looking into a .dmg needs a Mac. check-kap-gpui.sh does that.
+brew audit --cask --except=signing "${casks[@]}"
 # Only informs: a new version is no reason to fail.
 brew livecheck "${formulae[@]}" "${casks[@]}" || true
