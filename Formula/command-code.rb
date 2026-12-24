@@ -1,8 +1,8 @@
 class CommandCode < Formula
   desc "Coding agent that learns your coding taste (CLI)"
   homepage "https://commandcode.ai"
-  url "https://registry.npmjs.org/command-code/-/command-code-1.58.1.tgz"
-  sha256 "c00c1155f9b118d8ad5c516c2afa554280b96a9b68c5f03d529267409012e1f8"
+  url "https://registry.npmjs.org/command-code/-/command-code-1.100.3.tgz"
+  sha256 "a41ef3fbd787fd3f1eafa885c77a0483e8864a95e43caf6596c9a58e3a7ad18a"
   # Upstream npm license field is UNLICENSED (proprietary).
   # Homebrew SPDX vocabulary has no value for that, so mark as non-representable.
   license :cannot_represent
