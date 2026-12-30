@@ -30,6 +30,11 @@ cask "kap-gpui" do
 
   app "Kap.app"
 
+  # It has no notarization, so macOS would refuse to open it after each installation and update.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Kap.app"]
+  end
+
   uninstall quit: "com.dalisoft.kap.gpui"
 
   # The recordings in ~/Movies/Kaptures stay.
@@ -42,9 +47,8 @@ cask "kap-gpui" do
       ]
 
   caveats <<~EOS
-    Kap GPUI is not notarized by Apple. If macOS refuses to open it, go to
-      System Settings > Privacy & Security
-    and choose "Open Anyway". macOS can ask for the screen recording
-    permission again after an update.
+    Kap GPUI is not notarized by Apple. So that it opens without a warning,
+    this cask removes the mark of a download (com.apple.quarantine) from it.
+    macOS then doesn't check it when it is opened first.
   EOS
 end

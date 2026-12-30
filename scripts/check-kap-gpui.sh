@@ -20,6 +20,8 @@ brew install --cask "$cask"
 version=$(brew list --cask --versions kap-gpui | cut -d' ' -f2)
 [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version" ]
 codesign --verify --deep --strict "$app"
+# Otherwise macOS refuses to open it.
+if xattr -r "$app" | grep -F com.apple.quarantine; then exit 1; fi
 "$app/Contents/MacOS/ffmpeg" -hide_banner -version | head -n 1
 brew uninstall --cask "$cask"
 [ ! -e "$app" ]
