@@ -1,7 +1,7 @@
 class CuaDriver < Formula
   desc "Open-source computer-use driver (CLI)"
   homepage "https://cua.ai"
-  version "0.28.2"
+  version "0.89.0"
   license "MIT"
 
   livecheck do
@@ -17,12 +17,12 @@ class CuaDriver < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.28.2/cua-driver-rs-0.28.2-darwin-arm64.tar.gz"
-      sha256 "818ddefa0fa8ba2ec9cba837c7aa634a4b064221c748752cf49c5b08e2c94e8c"
+      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.89.0/cua-driver-rs-0.89.0-darwin-arm64.tar.gz"
+      sha256 "1af5851ef16360ff4e64662ea2fb920523655af5b3a0388d0cf2e1be08f4ed22"
     end
     on_intel do
-      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.28.2/cua-driver-rs-0.28.2-darwin-x86_64.tar.gz"
-      sha256 "9e00cc92480a8f3d32bbcb7cb45cbc42293b7bd13c1808f5047f1f73a8b64f24"
+      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.89.0/cua-driver-rs-0.89.0-darwin-x86_64.tar.gz"
+      sha256 "31aabd414f781cbf4466a6ddf6f65ad8909b0748634a78842621df357db59a89"
     end
     # Upstream docs: macOS 14+ required.
     depends_on macos: :sonoma
@@ -30,12 +30,12 @@ class CuaDriver < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.28.2/cua-driver-rs-0.28.2-linux-arm64.tar.gz"
-      sha256 "cadd7e6b757c3ce50f2b5f6e273c154ea48450fb5fcaff744209b382915eddf5"
+      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.89.0/cua-driver-rs-0.89.0-linux-arm64.tar.gz"
+      sha256 "91fb1db0fd0197807cd2cb3d059fb7dfd1fdcb013ef19bcef6607bf70ab823cd"
     end
     on_intel do
-      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.28.2/cua-driver-rs-0.28.2-linux-x86_64.tar.gz"
-      sha256 "8f3e5b669e2bcd98d0eecc64f40640aac77f358b6332a06abc6ee79991620f7d"
+      url "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.89.0/cua-driver-rs-0.89.0-linux-x86_64.tar.gz"
+      sha256 "8aa074ceb3a2f82836699997e201aa67d36c044883bf753bad2fdc660b9eab43"
     end
     # Prebuilt Rust binary; gcc provides runtime linker on Linux.
     depends_on "gcc"
