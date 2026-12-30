@@ -1,9 +1,9 @@
 cask "kap-gpui" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "4.1.3"
-  sha256 arm:   "71b960501056ce2829d220b686f74a2b1a51e526c4f0016160ec425c48936e33",
-         intel: "6d8959a61d9de724f5ab25c8b971b1184d4f01611b52e806f634e22209726087"
+  version "4.1.4"
+  sha256 arm:   "8a1a03dd8676f098e8a5b530e64770755a05e78ee0384cdc70177a930238fadd",
+         intel: "296d0cdc3f5afa3e3e2254924d697aa9a72f17ecce8c8e44f884161f66229888"
 
   url "https://github.com/dalisoft/kap-gpui/releases/download/v#{version}/Kap-#{version}-macos-#{arch}.dmg"
   name "Kap GPUI"
