@@ -41,6 +41,8 @@ jobs:
           name: Check and install the new version
           command: |
             export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_GITHUB_API_TOKEN=$GITHUB_TOKEN
+            # The one of the image can be too old for the steps of the cask.
+            brew update --quiet
             scripts/check-kap-gpui.sh
       - run:
           name: Move master to it
